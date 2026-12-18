@@ -45,7 +45,7 @@ This guide will help you understand the SentinelX backend by following a logical
 | Order | File | Purpose | Key Concepts |
 |-------|------|---------|--------------|
 | 5 | `services/jwt_utils.py` | JWT Token Management | create_access_token(), verify_token(), HS256 signing |
-| 6 | `routers/auth.py` | Auth Endpoints | SIWE (Sign-In with Ethereum), Nonce generation, Step-up verification |
+| 6 | `routers/auth.py` | Auth Endpoints | Algorand wallet signature auth (Pera Wallet + demo login), Nonce generation, Step-up verification |
 
 **After Phase 3, you should understand:**
 - How wallet-based authentication works (no passwords!)
@@ -103,15 +103,15 @@ This guide will help you understand the SentinelX backend by following a logical
 ---
 
 ### Phase 7: Transaction Risk
-*ETH transfer protection against scams*
+*Transfer protection against scams (uses legacy `amount_eth` field while verifying Algorand payments)*
 
 | Order | File | Purpose | Key Concepts |
 |-------|------|---------|--------------|
 | 13 | `services/transaction_risk.py` | Transfer Risk Scoring | Amount deviation, Frequency, First-time recipient, Urgency language |
-| 14 | `routers/transactions.py` | Transaction Endpoints | /transactions/evaluate, Transfer risk API |
+| 14 | `routers/transactions.py` | Transaction Endpoints | `/transactions/evaluate`, `/transactions/confirm`, Algorand payment verification |
 
 **After Phase 7, you should understand:**
-- Why log scale for amount deviation (handles 0.001 to 100+ ETH)
+- Why log scale for amount deviation (handles wide transfer ranges such as `0.001` to `100+` ALGO/units)
 - How social engineering phrases are detected in chat context
 - What cooldown mechanism does (prevents rapid retry attacks)
 - Why only completed transactions are used for history baseline
@@ -123,15 +123,15 @@ This guide will help you understand the SentinelX backend by following a logical
 
 | Order | File | Purpose | Key Concepts |
 |-------|------|---------|--------------|
-| 15 | `services/merkle.py` | Merkle Batching | Merkle tree, Root hash, Background task, Ethereum submission |
+| 15 | `services/merkle.py` | Merkle Batching | Merkle tree, Root hash, Background task, Algorand submission |
 | 16 | `routers/audit.py` | Audit Endpoints | /audit/verify, Merkle proof verification |
-| 17 | `contracts/AuditProofBatch.sol` | Smart Contract | submitRoot(), on-chain storage |
+| 17 | `contracts/audit_contract.py` | PyTeal Smart Contract | `store_batch` global state storage on Algorand |
 
 **After Phase 8, you should understand:**
 - Why Merkle trees (50x cost reduction vs storing each event)
-- How batches are created and submitted to Ethereum
+- How batches are created and submitted to Algorand TestNet
 - What a Merkle proof is and how verification works
-- How the smart contract stores root hashes
+- How the PyTeal application stores root hashes on Algorand (`last_root`, `batch_count`)
 
 ---
 
@@ -165,8 +165,8 @@ This guide will help you understand the SentinelX backend by following a logical
 ```
 1. Frontend: Request nonce → GET /auth/nonce
 2. Backend: Generate nonce → Store in DB → Return to frontend
-3. Frontend: User signs message with MetaMask
-4. Frontend: POST /auth/verify → {message, signature}
+3. Frontend: User signs nonce message with Pera Wallet (Ed25519) or uses Demo Flow
+4. Frontend: POST /auth/verify → {message, signature, wallet_address}
 5. Backend: Verify signature → Create JWT → Return token
 6. Risk Engine: Compute risk_score for this login
 7. Backend: Store LoginEvent → Add to Merkle batch
@@ -236,7 +236,7 @@ Final Score = max(0, min(100, computed_score))
       - Build Merkle tree from event_hashes
       - Compute merkle_root
       - Store batch in database
-      - Submit root to Ethereum smart contract
+      - Submit root to Algorand PyTeal audit contract (`store_batch`) when configured
       - Clear queue
 5. Later: Anyone can verify with Merkle proof
 ```
@@ -279,7 +279,7 @@ services/
 
 ### Should Know (Important)
 5. **Async Architecture** - Why async, connection pooling
-6. **JWT Authentication** - How SIWE works, token structure
+6. **JWT Authentication** - How Algorand wallet sign-in works, token structure
 7. **Singleton Pattern** - Why used for engines
 
 ### Nice to Know (Bonus)

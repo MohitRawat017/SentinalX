@@ -1,6 +1,8 @@
 # 🛡️ SentinelX (Enhanced)
 
-> **Web3 Adaptive Security Platform** — Passwordless login with AI-powered anomaly detection, LLM-based data guardrails, and Ethereum-based audit trails.
+> **Outdated design record.** This document describes an early design based on IsolationForest/SHAP and Ethereum Sepolia. The current implementation uses weighted rule-based risk scoring, PyTeal on Algorand, and Pera Wallet login. See [README.md](README.md) for the current architecture.
+>
+> **Web3 Adaptive Security Platform** — Passwordless login with rule-based risk scoring, LLM-assisted data guardrails, and Algorand-based audit trails.
 
 ![Status](https://img.shields.io/badge/status-In%20Development-yellow)
 ![Blockchain](https://img.shields.io/badge/network-Sepolia%20Testnet-blue)

@@ -1,3 +1,5 @@
+> **Outdated design record.** This frontend refactor plan references Ethereum in its subtitle text. The active implementation anchors audit batches on Algorand TestNet via PyTeal. See [README.md](README.md) for current details.
+
 # 🛡️ SentinelX – Audit Page Refactor (Demo-Friendly Version)
 
 ## 🎯 Objective

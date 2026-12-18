@@ -1,5 +1,7 @@
 # 🛡️ SentinelX — Project Walkthrough
 
+> **Outdated design record.** This walkthrough describes an early design based on IsolationForest, SHAP, Solidity, and Ethereum Sepolia. The current code uses weighted rule-based risk scoring, PyTeal on Algorand, and Pera Wallet login. See [README.md](README.md) for the current architecture.
+
 > A step-by-step guide for judges and reviewers to understand, run, and evaluate every part of the SentinelX Web3 Adaptive Security Platform.
 
 ---
