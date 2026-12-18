@@ -8,7 +8,7 @@
 
 **My Role:** Backend Development + AI Integration
 
-**Tech Stack:** Python, FastAPI, PostgreSQL, SQLAlchemy (Async), OpenRouter/Llama LLM, Ethereum/Solidity, WebSockets
+**Tech Stack:** Python, FastAPI, PostgreSQL, SQLAlchemy (Async), OpenRouter/Llama LLM, Algorand/PyTeal, WebSockets
 
 ---
 
@@ -134,7 +134,7 @@ recency_factor = max(0.5, 1.0 - index × 0.015)
 
 ---
 
-### 6. SIWE Authentication (Sign-In with Ethereum)
+### 6. Wallet Authentication (Algorand / Pera Wallet)
 
 **Question:** How does wallet authentication work?
 
@@ -142,15 +142,15 @@ recency_factor = max(0.5, 1.0 - index × 0.015)
 
 **Flow:**
 1. Frontend requests nonce from backend
-2. User signs message with wallet (MetaMask)
-3. Backend verifies signature cryptographically
+2. User signs nonce message with Pera Wallet (Ed25519; legacy request class is still named `SIWEVerifyRequest`)
+3. Backend verifies signature cryptographically via `py-algorand-sdk` / `PyNaCl`
 4. Backend issues JWT token
 
-**Why SIWE (EIP-4361)?**
+**Why wallet-based authentication?**
 - No passwords to store/leak
-- User controls identity via wallet
+- User controls identity via cryptographic keypair
 - Cryptographic proof of ownership
-- Standard protocol (interoperable)
+- Replay protection via expiring single-use nonces
 
 ---
 
@@ -302,13 +302,13 @@ backend/
 - `guard_layer.py` - DLP with regex + LLM
 - `enforcement.py` - Trust score system
 - `merkle.py` - Blockchain audit batching
-- `transaction_risk.py` - ETH transfer risk analysis
+- `transaction_risk.py` - Transfer risk analysis (uses legacy `amount_eth` parameter while confirming ALGO payments)
 
 ### API Endpoints
-- `/auth/*` - SIWE authentication, JWT tokens
+- `/auth/*` - Algorand wallet authentication, JWT tokens
 - `/risk/*` - Login risk assessment
 - `/guard/*` - Content scanning, redaction
-- `/transactions/*` - ETH transfer risk
+- `/transactions/*` - Transfer risk evaluation and Algorand payment confirmation
 - `/audit/*` - Merkle proof verification
 - `/dashboard/*` - Security overview
 

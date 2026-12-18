@@ -36,7 +36,7 @@
 - **Merkle audit trail on Algorand** — batches event hashes into a Merkle tree, stores inclusion proofs locally, and anchors the Merkle root on an Algorand TestNet application (`store_batch` writes `last_root` and increments `batch_count`). Chain anchoring activates only when `ALGO_APP_ID` and `ALGO_MNEMONIC` are configured. Explorer links use the Pera Wallet TestNet explorer.
 - **Security dashboard** — risk timeline, login-origin map, recent events, trust score, and a deterministic security report generated from stored data (no LLM call).
 - **Attack simulation lab** — scenarios: `suspicious_login`, `normal_login`, `data_leak`, `clean_text`, `burst_attack`, `risky_transaction`, `safe_transaction`, and `full_demo` (the dashboard's "Seed Demo Data" button runs `full_demo`).
-- **JavaScript SDK** — drop-in auth and GuardLayer helpers (`sdk/`).
+- **JavaScript SDK** — GuardLayer helpers (`sdk/src/guardlayer.js`). Note: `sdk/src/auth.js` still targets legacy Ethereum SIWE (`window.ethereum`) and has not yet been updated to Algorand wallet signing.
 
 ---
 
@@ -343,21 +343,39 @@ All routes are prefixed by group; see `/docs` for request and response schemas.
 
 ## Testing
 
-This repository has no automated test suite yet. To check a local run:
+Run the deterministic offline unit tests for `RiskEngine`, `TransactionRiskEngine`, and FastAPI startup/health/risk routes (no PostgreSQL required for unit tests):
+
+```bash
+cd backend
+python -m unittest discover -s tests -v
+```
+
+Build the frontend bundle:
+
+```bash
+cd frontend
+npm ci
+npm run build
+```
+
+To verify a running backend server with PostgreSQL:
 
 ```bash
 curl http://localhost:8000/health
 # expected: {"status":"healthy"}
 ```
 
-`pytest` is not currently listed in `backend/requirements.txt`; add it as a development dependency when tests are added.
-
 ---
 
 ## Limitations
 
 - **Rule-based, not ML:** risk scores come from fixed weights and thresholds; there is no IsolationForest, SHAP, or trained model in the code.
-- **Legacy Ethereum code paths:** `SEPOLIA_*` settings and an `ethereum_sepolia` constant remain in the backend for backward compatibility, and the chat transfer demo uses `amount_eth` plus MetaMask. The active wallet login and audit anchor use Algorand.
+- **Legacy Ethereum runtime paths (proposed for separate cleanup PRs):**
+  - `sdk/src/auth.js` and `sdk/package.json` still use `window.ethereum` SIWE (`Chain ID: 11155111`), which `/auth/verify` now rejects because the backend requires Algorand addresses.
+  - `frontend/src/pages/ChatPage.jsx` (`handleSendEth`) still calls MetaMask (`eth_sendTransaction`) and sends the resulting hash to `/transactions/confirm`, which verifies Algorand transactions.
+  - `frontend/src/pages/Dashboard.jsx`, `frontend/src/pages/SimulationPage.jsx`, and `backend/app/routers/simulation.py` still use `0x...` sample/fallback addresses.
+  - `backend/app/routers/transactions.py` and `backend/app/services/transaction_risk.py` still name the amount field `amount_eth` and emit `"Safe — proceed to MetaMask"` despite validating Algorand addresses and verifying ALGO payments; `backend/app/routers/auth.py` still names its request schema `SIWEVerifyRequest`.
+  - `backend/app/config.py` still retains unused `SEPOLIA_RPC_URL`, `DEPLOYER_PRIVATE_KEY`, and `AUDIT_CONTRACT_ADDRESS` settings, and `backend/app/services/blockchain.py` retains `LEGACY_TRANSACTION_NETWORK = "ethereum_sepolia"` for legacy DB row compatibility.
 - **In-memory state:** nonces and step-up challenges are stored in an in-memory dictionary/table with short expiry; restarting the backend clears challenges. Rate/trust state depends on the database.
 - **Optional features fail soft:** GuardLayer skips the LLM layer without `OPENROUTER_API_KEY`; Merkle batches are stored in the database without a transaction hash when Algorand anchoring is not configured.
 - **TestNet only by default:** explorer URLs and the default node point to TestNet; there are no production network presets.
