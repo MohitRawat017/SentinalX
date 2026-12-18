@@ -45,7 +45,7 @@ desktop.ini
 *.sqlite
 *.sqlite3
 
-# Hardhat
+# Hardhat (legacy tooling; contracts are Python/PyTeal)
 contracts/artifacts/
 contracts/cache/
 contracts/typechain-types/
@@ -68,3 +68,7 @@ temp/
 tmpclaude-*
 backend/.env.example
 nul 
+
+# Local browser / scratch artifacts (not source)
+.chrome-profile/
+chrome-dom.txt
