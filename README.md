@@ -362,7 +362,6 @@ curl http://localhost:8000/health
 - **Optional features fail soft:** GuardLayer skips the LLM layer without `OPENROUTER_API_KEY`; Merkle batches are stored in the database without a transaction hash when Algorand anchoring is not configured.
 - **TestNet only by default:** explorer URLs and the default node point to TestNet; there are no production network presets.
 - **No migrations:** tables are created with SQLAlchemy metadata on startup.
-- **No root license file:** see [License](#license).
 - **Historical documents:** `walkthrough.md` and `project_discription.md` are early design notes. They still mention IsolationForest, SHAP, Solidity, and Ethereum Sepolia and should not be read as a description of the current code.
 
 ---
@@ -375,4 +374,4 @@ curl http://localhost:8000/health
 
 ## License
 
-No root `LICENSE` file is present in this repository. The JavaScript SDK's `sdk/package.json` declares `"license": "MIT"`, but that declaration does not by itself license the rest of the repository. The repository owner should add a root license file before relying on an MIT claim.
+MIT — see [LICENSE](LICENSE). This also matches the `"license": "MIT"` declaration in `sdk/package.json`.
